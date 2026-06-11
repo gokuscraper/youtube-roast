@@ -2,44 +2,49 @@ import json
 from pathlib import Path
 from typing import Optional
 
+from scraper.models import YouTubeChannel, YouTubeVideo
+
 DATA_ROOT = Path(__file__).resolve().parent.parent / "data"
 
 
-def _user_dir(username: str) -> Path:
-    return DATA_ROOT / username.lower()
+def _channel_dir(channel_id: str) -> Path:
+    return DATA_ROOT / channel_id.lower()
 
 
-def save_raw(username: str, user_raw: dict, posts_raw: dict):
-    """保存原始 API 响应到 data/{username}/ 目录。"""
-    udir = _user_dir(username)
+def save_raw(channel_id: str, channel: YouTubeChannel, videos: list[YouTubeVideo]):
+    udir = _channel_dir(channel_id)
     udir.mkdir(parents=True, exist_ok=True)
 
-    with open(udir / "user.json", "w", encoding="utf-8") as f:
-        json.dump(user_raw, f, ensure_ascii=False, indent=2)
+    with open(udir / "channel.json", "w", encoding="utf-8") as f:
+        json.dump(
+            {k: v for k, v in channel.__dict__.items() if k != "raw"},
+            f, ensure_ascii=False, indent=2,
+        )
     with open(udir / "videos.json", "w", encoding="utf-8") as f:
-        json.dump(posts_raw, f, ensure_ascii=False, indent=2)
+        json.dump(
+            [{k: v for k, v in v.__dict__.items() if k != "raw"} for v in videos],
+            f, ensure_ascii=False, indent=2,
+        )
 
 
-def load_raw(username: str) -> tuple[Optional[dict], Optional[dict]]:
-    """从磁盘加载原始 API 响应。"""
-    udir = _user_dir(username)
-    user_raw = None
-    posts_raw = None
+def load_raw(channel_id: str) -> tuple[Optional[dict], Optional[list]]:
+    udir = _channel_dir(channel_id)
+    channel_raw = None
+    videos_raw = None
 
-    user_path = udir / "user.json"
-    posts_path = udir / "videos.json"
+    ch_path = udir / "channel.json"
+    vid_path = udir / "videos.json"
 
-    if user_path.exists():
-        with open(user_path, "r", encoding="utf-8") as f:
-            user_raw = json.load(f)
-    if posts_path.exists():
-        with open(posts_path, "r", encoding="utf-8") as f:
-            posts_raw = json.load(f)
+    if ch_path.exists():
+        with open(ch_path, "r", encoding="utf-8") as f:
+            channel_raw = json.load(f)
+    if vid_path.exists():
+        with open(vid_path, "r", encoding="utf-8") as f:
+            videos_raw = json.load(f)
 
-    return user_raw, posts_raw
+    return channel_raw, videos_raw
 
 
-def has_cached(username: str) -> bool:
-    """检查是否有缓存的抓取数据。"""
-    udir = _user_dir(username)
-    return (udir / "user.json").exists() and (udir / "videos.json").exists()
+def has_cached(channel_id: str) -> bool:
+    udir = _channel_dir(channel_id)
+    return (udir / "channel.json").exists() and (udir / "videos.json").exists()

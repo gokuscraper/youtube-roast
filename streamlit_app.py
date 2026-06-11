@@ -12,7 +12,7 @@ else:
     _icon = "🛠️"
 
 st.set_page_config(
-    page_title="抖音照妖镜 | Douyin Roast",
+    page_title="YouTube照妖镜 | YouTube Roast",
     page_icon=_icon,
     layout="wide",
 )
@@ -88,7 +88,7 @@ col_in, _col_spacer = st.columns([3, 1])
 with col_in:
     url = st.text_input(
         _("input_username_label"),
-        placeholder="https://www.douyin.com/user/... 或 https://v.douyin.com/...",
+        placeholder="https://www.youtube.com/@handle 或 @handle",
         key="home_url",
         label_visibility="collapsed",
     ).strip()
@@ -108,7 +108,6 @@ with col_btn:
                     from scraper import fetch_all
 
                     with st.spinner(_("spinner_scraping")):
-                        st.info(_("scrape_user") + " ...")
                         user, videos = fetch_all(url)
 
                     st.session_state.scraped_user = user
@@ -126,7 +125,7 @@ if st.session_state.get("scraped_user") is not None:
     user = st.session_state.scraped_user
     videos = st.session_state.scraped_videos or []
     st.success(
-        f"✅ {user.nickname} — {len(videos)} 条作品"
+        f"✅ {user.channel_name} — {len(videos)} 条视频"
     )
     if st.button(_("goto_analysis"), type="primary", use_container_width=True):
         st.switch_page("pages/1_Analysis.py")

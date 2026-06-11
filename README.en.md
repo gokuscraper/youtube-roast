@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="logo.svg" width="60" alt="Douyin Roast logo">
+  <img src="logo.svg" width="60" alt="YouTube Roast logo">
 </p>
 
-<h1 align="center">Douyin Roast</h1>
+<h1 align="center">YouTube Roast</h1>
 
 <p align="center">
-  <em>AI-powered Douyin personality analyzer — savage, sharable, screenshot-worthy.</em>
+  <em>AI-powered YouTube channel analyzer — savage, sharable, screenshot-worthy.</em>
 </p>
 
 <p align="center">
@@ -16,25 +16,25 @@
 
 ## Overview
 
-Douyin Roast is a single-user Douyin personality analyzer. Paste a user link → scrape their profile & latest videos → AI generates a 15-dimension personality report with roast cards, strengths, weaknesses, and account valuation.
+YouTube Roast is a single-user YouTube channel personality analyzer. Paste a channel link → scrape their profile & latest videos → AI generates an 18-dimension personality report with roast cards, strengths, weaknesses, and channel valuation.
 
-Forked from [X-POSE](https://github.com/gokuscraper/x-pose), adapted for Douyin.
+Forked from [X-POSE](https://github.com/gokuscraper/x-pose), adapted for YouTube.
 
 ## Screenshots
 
 <p float="left">
-  <img src="case/cn/gazige1_2_profile.png" width="30%" alt="Profile & about">
-  <img src="case/cn/gazige1_3_analysis_a.png" width="30%" alt="Roast card">
-  <img src="case/cn/gazige1_4_analysis_b.png" width="30%" alt="Analysis cards">
+  <img src="case/@MrBeast_2_profile.png" width="30%" alt="Profile & about">
+  <img src="case/@MrBeast_3_analysis_a.png" width="30%" alt="Roast card">
+  <img src="case/@MrBeast_4_analysis_b.png" width="30%" alt="Analysis cards">
 </p>
 
 ## Features
 
-- **Scrape** — fetches profile info + latest videos via Playwright/CloakBrowser (no login required)
+- **Scrape** — fetches channel info + latest 20 videos via [tutubo](https://github.com/pytube/tutubo) (no login required)
 - **Analyze** — sends profile + video list to DeepSeek V4 Pro and returns structured JSON
-- **15 Report Cards** — about, roast, strengths, weaknesses, love life, money, health, and more
+- **18 Report Cards** — about, roast, strengths, weaknesses, love life, money, health, and more
 - **Download as Image** — one-click PNG screenshot via html2canvas (4 sections + full bundle)
-- **Account Valuation** — estimates the account's market value using a weighted formula (followers × 0.23 + avg_likes × 0.3)
+- **Channel Valuation** — estimates channel value using a weighted formula (subscribers × 4.5 + avg_views × 3.0)
 - **Bilingual UI** — Simplified Chinese / English toggle
 - **1-Click Concurrency Limit** — prevents server overload on Streamlit Cloud
 
@@ -42,56 +42,49 @@ Forked from [X-POSE](https://github.com/gokuscraper/x-pose), adapted for Douyin.
 
 ### Try it online
 
-👉 **[douyin8.streamlit.app](https://douyin8.streamlit.app)**
+👉 **[youtube7.streamlit.app](https://youtube7.streamlit.app)**
 
 ### Run locally
 
 ```bash
 # 1. Clone
-git clone https://github.com/gokuscraper/x-pose.git
-cd x-pose
+git clone https://github.com/your-username/youtube-roast.git
+cd youtube-roast
 
 # 2. Install Python deps
 pip install -r requirements.txt
 
-# 3. Install Playwright browsers (required by CloakBrowser)
-playwright install chromium
-
-# 4. Configure API key
+# 3. Configure API key
 # Create .streamlit/secrets.toml with:
 # OPENCODE_API_KEY = "sk-your-key-here"
 # SILICON_API_KEY = "sk-your-key-here"
 
-# 5. Run
+# 4. Run
 streamlit run streamlit_app.py
 ```
 
 ### API Key
 
-Douyin Roast supports two AI backends:
+YouTube Roast supports two AI backends:
 - **OpenCode** (free, no key needed for limited usage) — `OPENCODE_API_KEY`
 - **SiliconFlow** (fallback) — get your key from [SiliconFlow Console](https://cloud.siliconflow.cn)
 
 ## Project Structure
 
 ```
-x-pose/
+youtube-roast/
 ├── streamlit_app.py        # Home page — link input → scrape
 ├── pages/
 │   └── 1_Analysis.py       # Analysis report page (profile + stats + AI cards)
 ├── lib/
-│   ├── ai.py               # AI prompt & API call (douyin-adapted)
+│   ├── ai.py               # AI prompt & API call (YouTube-adapted)
 │   ├── tweet_utils.py      # Video formatting & stats
 │   └── sidebar.py          # Sidebar navigation
 ├── scraper/
-│   ├── worker.py           # Subprocess entry point (avoids event-loop conflict)
-│   ├── subprocess_client.py# Subprocess communication
-│   ├── client.py           # CloakBrowser wrapper (response interception)
-│   ├── fetcher.py          # Fetch user + videos (URL extraction)
-│   ├── parser.py           # Parse raw API data → Douyin models
-│   ├── models.py           # DouyinUser, DouyinVideo dataclasses
-│   ├── storage.py          # Local JSON caching
-│   └── config.py           # API endpoints & browser config
+│   ├── __init__.py         # Exports fetch_all, YouTubeChannel, YouTubeVideo
+│   ├── fetcher.py          # tutubo wrapper — fetch channel + videos
+│   ├── models.py           # YouTubeChannel, YouTubeVideo dataclasses
+│   └── storage.py          # Local JSON caching
 ├── locales/
 │   ├── zh.json             # Chinese UI strings
 │   └── en.json             # English UI strings
@@ -104,18 +97,18 @@ x-pose/
 
 ```mermaid
 flowchart LR
-    A[Paste Douyin Link] --> B[Playwright Subprocess]
+    A[Paste YouTube Channel Link] --> B[tutubo Scraper]
     B --> C[Profile JSON + Video List]
     C --> D[DeepSeek V4 Pro]
-    D --> E[15-Field JSON Report]
+    D --> E[18-Field JSON Report]
     E --> F[Card Grid UI]
     F --> G[Download PNG]
 ```
 
-1. **Input** — paste a Douyin user link (supports long URL `/user/{sec_uid}`, short URL `v.douyin.com/xxx`, text with embedded link)
-2. **Scrape** — subprocess launches Playwright via CloakBrowser, intercepts native Douyin API responses during a single page load (profile + post list)
+1. **Input** — paste a YouTube channel link (supports `@handle`, `https://youtube.com/@handle`, `/channel/UC...`)
+2. **Scrape** — fetches YouTube public page data via tutubo, no browser or login required
 3. **Analyze** — trimmed profile data + video summaries sent to DeepSeek V4 Pro with a savage, witty prompt
-4. **Report** — 15 cards rendered in a responsive grid with profile card, video stats, and account valuation
+4. **Report** — 18 cards rendered in a responsive grid with profile card, video stats, and channel valuation
 5. **Download** — screenshot any section or download the full bundle as PNG
 
 ## Tech Stack
@@ -124,7 +117,7 @@ flowchart LR
 |---|---|
 | Frontend | [Streamlit](https://streamlit.io) (single-page app) |
 | AI Model | [DeepSeek V4 Pro](https://platform.deepseek.ai) via OpenCode / SiliconFlow |
-| Scraper | [CloakBrowser](https://cloakbrowser.com) (Playwright-based, response interception) |
+| Scraper | [tutubo](https://github.com/pytube/tutubo) (pure Python, no browser needed) |
 | Deployment | [Streamlit Cloud](https://streamlit.io/cloud) |
 | License | Apache 2.0 |
 

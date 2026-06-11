@@ -1,5 +1,4 @@
 import streamlit as st
-import json
 
 from i18n import _
 from lib.tweet_utils import summarize_videos
@@ -89,33 +88,30 @@ def _render_card(key_label, emoji, color, wide, fmt, data):
 
 
 def _estimate_account_value(user, summary: dict, lang: str) -> str:
-    base = user.follower_count * 0.23 + summary.get("avg_likes", 0) * 0.3
+    base = user.subscriber_count * 4.5 + summary.get("avg_views", 0) * 3.0
     return f"¥{base:,.0f}"
 
 
 def _build_report_html(result: dict, user, summary: dict, videos: list, lang: str = "zh") -> str:
-    douyin_id = user.douyin_id
-    display_name = user.nickname
+    handle = user.handle
+    display_name = user.channel_name
     avatar_url = user.avatar
 
-    bio = (user.signature[:200] + "...") if len(user.signature) > 200 else user.signature
-    loc_html = f'<span style="color:#6b7280;font-size:0.9rem;">\U0001f4cd {user.ip_location}</span>' if user.ip_location else ""
-    stats_row = f"""<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1rem;
+    bio = (user.description[:200] + "...") if len(user.description) > 200 else user.description
+
+    stats_row = f"""<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem;
         padding:1rem;background:#f9fafb;border-radius:12px;text-align:center;">
-        <div><div style="font-size:1.3rem;font-weight:700;">{user.follower_count:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("label_followers")}</div></div>
-        <div><div style="font-size:1.3rem;font-weight:700;">{user.following_count:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("label_following")}</div></div>
+        <div><div style="font-size:1.3rem;font-weight:700;">{user.subscriber_count:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("label_followers")}</div></div>
         <div><div style="font-size:1.3rem;font-weight:700;">{user.video_count:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("label_tweets")}</div></div>
-        <div><div style="font-size:1.3rem;font-weight:700;">{user.total_favorited:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("label_favorited")}</div></div>
+        <div><div style="font-size:1.3rem;font-weight:700;">{summary['avg_views']:,}</div><div style="font-size:0.8rem;color:#9ca3af;">avg views</div></div>
     </div>"""
     video_stats_html = ""
     if summary["count"]:
-        video_stats_html = f"""<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0.8rem;margin-top:0.8rem;
+        video_stats_html = f"""<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin-top:0.8rem;
             padding:1rem;background:#f9fafb;border-radius:12px;text-align:center;">
             <div><div style="font-size:1.1rem;font-weight:600;">{summary["count"]}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("stat_count")}</div></div>
-            <div><div style="font-size:1.1rem;font-weight:600;">{summary["avg_likes"]:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("stat_avg_likes")}</div></div>
-            <div><div style="font-size:1.1rem;font-weight:600;">{summary["max_likes"]:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("stat_max_likes")}</div></div>
-            <div><div style="font-size:1.1rem;font-weight:600;">{summary["avg_comments"]:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("stat_avg_comments")}</div></div>
-            <div><div style="font-size:1.1rem;font-weight:600;">{summary["avg_shares"]:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("stat_avg_shares")}</div></div>
+            <div><div style="font-size:1.1rem;font-weight:600;">{summary["avg_views"]:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("stat_avg_views")}</div></div>
+            <div><div style="font-size:1.1rem;font-weight:600;">{summary["max_views"]:,}</div><div style="font-size:0.8rem;color:#9ca3af;">{_("stat_max_views")}</div></div>
         </div>"""
 
     nickname = result.get("title", "")
@@ -127,7 +123,7 @@ def _build_report_html(result: dict, user, summary: dict, videos: list, lang: st
     account_value_html = f"""<div style="margin:1.2rem auto;padding:0.8rem 1.5rem;background:linear-gradient(135deg,#1e293b,#334155);border-radius:12px;text-align:center;color:#fff;font-size:1.1rem;max-width:450px;">
         {_("account_value")}：<span style="font-weight:700;font-size:1.4rem;color:#fbbf24;">{account_value}</span>
     </div>"""
-    footer_text = "Powered by 抖音照妖镜 | douyin8.streamlit.app"
+    footer_text = "Powered by YouTube照妖镜 | youtube7.streamlit.app"
     nickname_html = f'<div style="text-align:center;font-size:1.6rem;font-weight:800;margin-bottom:1rem;color:#e53e3e;">{nickname}</div>' if nickname else ""
     section1 = f"""
     <div id="report-1" style="padding:20px;">
@@ -136,11 +132,10 @@ def _build_report_html(result: dict, user, summary: dict, videos: list, lang: st
             <img src="{avatar_url}" style="width:56px;height:56px;border-radius:50%;" onerror="this.style.display='none'">
             <div>
                 <div style="font-size:1.4rem;font-weight:700;">{display_name}</div>
-                <div style="color:#9ca3af;">@{douyin_id}</div>
+                <div style="color:#9ca3af;">{handle}</div>
             </div>
         </div>
         <div style="margin:0.5rem 0;color:#4b5563;">{bio}</div>
-        {loc_html}
         {stats_row}
         {video_heading}
         {video_stats_html}
@@ -187,10 +182,10 @@ def _build_report_html(result: dict, user, summary: dict, videos: list, lang: st
 
     buttons = f"""
     <div class="toolbar">
-        <button class="btn-download" onclick="capture('report-1','{douyin_id}_1_profile')">{_("btn_section1")}</button>
-        <button class="btn-download" onclick="capture('report-2','{douyin_id}_2_analysis_a')">{_("btn_section2")}</button>
-        <button class="btn-download" onclick="capture('report-3','{douyin_id}_3_analysis_b')">{_("btn_section3")}</button>
-        <button class="btn-download" onclick="capture('report-4','{douyin_id}_4_analysis_c')">{_("btn_section4")}</button>
+        <button class="btn-download" onclick="capture('report-1','{handle}_1_profile')">{_("btn_section1")}</button>
+        <button class="btn-download" onclick="capture('report-2','{handle}_2_analysis_a')">{_("btn_section2")}</button>
+        <button class="btn-download" onclick="capture('report-3','{handle}_3_analysis_b')">{_("btn_section3")}</button>
+        <button class="btn-download" onclick="capture('report-4','{handle}_4_analysis_c')">{_("btn_section4")}</button>
         <button class="btn-download btn-all" onclick="downloadAll()">{_("btn_download_all")}</button>
     </div>"""
 
@@ -227,7 +222,7 @@ body {{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
 {buttons}
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
-var douyinId = '{douyin_id}';
+var channelHandle = '{handle}';
 var dlQueue = [];
 function dlAdd(fn) {{ dlQueue.push(fn); if (dlQueue.length===1) dlNext(); }}
 function dlNext() {{
@@ -239,7 +234,7 @@ function capture(id, idx, label) {{
         html2canvas(document.getElementById(id), {{ scale:2, useCORS:true }})
             .then(function(canvas) {{
                 var link = document.createElement('a');
-                link.download = douyinId + '_' + idx + '_' + label + '.png';
+                link.download = channelHandle + '_' + idx + '_' + label + '.png';
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 done();
@@ -254,7 +249,7 @@ function dlAvatar(idx) {{
     dlAdd(function(done) {{
         fetch('{avatar_url}').then(function(r){{return r.blob()}}).then(function(b){{
             var a=document.createElement('a');
-            a.download=douyinId+'_'+idx+'_avatar.png';
+            a.download=channelHandle+'_'+idx+'_avatar.png';
             a.href=URL.createObjectURL(b);
             a.click();
             done();
@@ -276,10 +271,8 @@ function downloadAll() {{
 
 def _on_analyze():
     from lib.ai import analyze_personality
-    from scraper import shutdown
 
     with st.spinner(_("spinner_ai")):
-        shutdown()
         try:
             r = analyze_personality(user, videos, lang=st.session_state.get("lang", "zh"))
             st.session_state.analysis_result = r
@@ -294,7 +287,7 @@ st.markdown(
     f"<h1 style='margin-bottom:0;'>{_('analysis_title')}</h1>",
     unsafe_allow_html=True,
 )
-st.caption(f"@{user.douyin_id}")
+st.caption(user.handle)
 
 # Profile card
 with st.container():
@@ -303,19 +296,16 @@ with st.container():
         if user.avatar:
             st.image(user.avatar, width=96)
     with cols[1]:
-        display_name = user.nickname
-        sig = (user.signature[:150] + "...") if len(user.signature) > 150 else user.signature
+        display_name = user.channel_name
+        desc = (user.description[:150] + "...") if len(user.description) > 150 else user.description
         st.markdown(f"**<span style='font-size:1.3rem'>{display_name}</span>**", unsafe_allow_html=True)
-        st.caption(f"@{user.douyin_id}")
-        if user.ip_location:
-            st.caption(f"📍 {user.ip_location}")
-        st.markdown(sig)
+        st.caption(user.handle)
+        st.markdown(desc)
 
-    s1, s2, s3, s4 = st.columns(4)
-    s1.metric(_("label_followers"), f"{user.follower_count:,}")
-    s2.metric(_("label_following"), f"{user.following_count:,}")
-    s3.metric(_("label_favorited"), f"{user.total_favorited:,}")
-    s4.metric(_("label_tweets"), f"{user.video_count:,}")
+    s1, s2, s3 = st.columns(3)
+    s1.metric(_("label_followers"), f"{user.subscriber_count:,}")
+    s2.metric(_("label_tweets"), f"{user.video_count:,}")
+    s3.metric(_("label_verified"), "✅" if user.verified else "—")
 
 st.divider()
 
@@ -323,12 +313,10 @@ st.divider()
 summary = summarize_videos(videos)
 if summary["count"]:
     st.markdown(f"### 📊 {_('video_stats')}")
-    r1, r2, r3, r4, r5 = st.columns(5)
+    r1, r2, r3 = st.columns(3)
     r1.metric(_("stat_count"), summary["count"])
-    r2.metric(_("stat_avg_likes"), f"{summary['avg_likes']:,}")
-    r3.metric(_("stat_max_likes"), f"{summary['max_likes']:,}")
-    r4.metric(_("stat_avg_comments"), f"{summary['avg_comments']:,}")
-    r5.metric(_("stat_avg_shares"), f"{summary['avg_shares']:,}")
+    r2.metric(_("stat_avg_views"), f"{summary['avg_views']:,}")
+    r3.metric(_("stat_max_views"), f"{summary['max_views']:,}")
     st.divider()
 
 # AI Analysis

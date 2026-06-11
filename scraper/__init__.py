@@ -1,13 +1,8 @@
-from scraper.subprocess_client import fetch_all, shutdown
-from scraper.models import DouyinUser, DouyinVideo
+from scraper.fetcher import fetch_all
+from scraper.models import YouTubeChannel, YouTubeVideo
 
 __all__ = [
     "fetch_all",
-    "DouyinUser",
-    "DouyinVideo",
-    "shutdown",
+    "YouTubeChannel",
+    "YouTubeVideo",
 ]
-
-
-def close_browser():
-    shutdown()

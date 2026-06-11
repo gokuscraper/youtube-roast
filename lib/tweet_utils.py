@@ -1,31 +1,33 @@
-from scraper.models import DouyinVideo
+from scraper.models import YouTubeVideo
 
 
-def format_videos_md(videos: list[DouyinVideo]) -> str:
+def format_videos_md(videos: list[YouTubeVideo]) -> str:
     parts = []
     for v in videos:
-        text_indented = "\n> ".join(v.desc.split("\n"))
+        text_indented = "\n> ".join(v.title.split("\n"))
         parts.append(
             f">{text_indented}\n\n"
-            f"likes: {v.digg_count}, comments: {v.comment_count}, "
-            f"shares: {v.share_count}"
+            f"views: {v.view_count}, published: {v.published_time}"
         )
     return "\n---\n\n".join(parts)
 
 
-def summarize_videos(videos: list[DouyinVideo]) -> dict:
-    """返回视频统计摘要。"""
+def summarize_videos(videos: list[YouTubeVideo]) -> dict:
     if not videos:
         return {"count": 0}
-    likes = [v.digg_count for v in videos]
-    comments = [v.comment_count for v in videos]
-    shares = [v.share_count for v in videos]
-    collects = [v.collect_count for v in videos]
+    view_counts = []
+    for v in videos:
+        # "4.2K views" -> 4200
+        import re
+        m = re.search(r"([\d.]+)\s*([KMB]?)", v.view_count)
+        if m:
+            num = float(m.group(1))
+            mult = {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}
+            view_counts.append(int(num * mult.get(m.group(2), 1)))
+    if not view_counts:
+        view_counts = [0]
     return {
         "count": len(videos),
-        "avg_likes": round(sum(likes) / len(likes)),
-        "max_likes": max(likes),
-        "avg_comments": round(sum(comments) / len(comments)),
-        "avg_shares": round(sum(shares) / len(shares)),
-        "total_collects": sum(collects),
+        "avg_views": round(sum(view_counts) / len(view_counts)),
+        "max_views": max(view_counts),
     }
