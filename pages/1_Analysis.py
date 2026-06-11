@@ -88,8 +88,17 @@ def _render_card(key_label, emoji, color, wide, fmt, data):
 
 
 def _estimate_account_value(user, summary: dict, lang: str) -> str:
-    base = user.subscriber_count * 4.5 + summary.get("avg_views", 0) * 3.0
-    return f"¥{base:,.0f}"
+    cny = user.subscriber_count * 4.5 + summary.get("avg_views", 0) * 3.0
+    if lang == "en":
+        usd = cny * 0.14
+        if usd >= 1_000_000_000:
+            return f"${usd / 1_000_000_000:.2f}B"
+        if usd >= 1_000_000:
+            return f"${usd / 1_000_000:.0f}M"
+        return f"${usd:,.0f}"
+    if cny >= 100_000_000:
+        return f"¥{cny / 100_000_000:.2f}亿"
+    return f"¥{cny:,.0f}"
 
 
 def _build_report_html(result: dict, user, summary: dict, videos: list, lang: str = "zh") -> str:
